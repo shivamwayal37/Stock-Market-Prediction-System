@@ -1,0 +1,130 @@
+{
+    "pipeline_name": "stock_prediction_pipeline",
+    "description": "Stock price prediction pipeline with multiple models",
+    "data_processing": {
+        "window_size": 30,
+        "test_size": 0.2,
+        "validation_split": 0.1,
+        "scaling": {
+            "features": "standard",
+            "target": "minmax"
+        }
+    },
+    "feature_engineering": {
+        "base_set": "advanced",
+        "selected_features": [
+            "Close",
+            "RSI",
+            "MACD",
+            "Volume",
+            "Volatility_20",
+            "SMA_20",
+            "EMA_20",
+            "BB_Upper",
+            "BB_Lower",
+            "News_Sentiment",
+            "Market_Sentiment"
+        ],
+        "feature_sets": {
+            "technical": [
+                "RSI",
+                "MACD",
+                "BB_Upper",
+                "BB_Lower",
+                "SMA_20",
+                "EMA_20"
+            ],
+            "sentiment": [
+                "News_Sentiment",
+                "Market_Sentiment",
+                "Social_Sentiment"
+            ],
+            "volatility": [
+                "Volatility_5",
+                "Volatility_10",
+                "Volatility_20",
+                "Volatility_30"
+            ]
+        }
+    },
+    "model_training": {
+        "models": [
+            "linear",
+            "lstm",
+            "rf",
+            "xgboost",
+            "prophet",
+            "ensemble"
+        ],
+        "hyperparameters": {
+            "rf": {
+                "n_estimators": [100, 200, 300],
+                "max_depth": [null, 10, 20, 30],
+                "min_samples_split": [2, 5, 10],
+                "max_features": ["auto", "sqrt", "log2"]
+            },
+            "xgboost": {
+                "n_estimators": [100, 200, 300],
+                "max_depth": [3, 5, 7],
+                "learning_rate": [0.01, 0.1, 0.3],
+                "subsample": [0.8, 1.0],
+                "colsample_bytree": [0.8, 1.0]
+            },
+            "lstm": {
+                "layers": [[64, 32], [128, 64], [256, 128]],
+                "dropout": [0.2, 0.3],
+                "batch_size": [32, 64],
+                "epochs": [50, 100]
+            }
+        },
+        "ensemble": {
+            "strategy": "weighted",
+            "weighting": "performance",
+            "min_components": 3
+        }
+    },
+    "validation": {
+        "data_quality": {
+            "max_missing_percentage": 0.1,
+            "max_duplicates": 0,
+            "outlier_thresholds": {
+                "price": 3.0,
+                "volume": 4.0,
+                "technical": 2.5
+            }
+        },
+        "feature_correlation": {
+            "threshold": 0.8,
+            "max_correlated_pairs": 5
+        },
+        "time_series": {
+            "min_length": 100,
+            "max_gap": 5,
+            "check_stationarity": true,
+            "check_seasonality": true
+        }
+    },
+    "monitoring": {
+        "metrics": {
+            "accuracy": {
+                "thresholds": {
+                    "mse": 0.01,
+                    "r2": 0.8,
+                    "mae": 0.005
+                },
+                "window_size": 20
+            },
+            "drift": {
+                "detection_method": "PSI",
+                "threshold": 0.1,
+                "window_size": 50
+            }
+        },
+        "logging": {
+            "level": "INFO",
+            "rotation": "daily",
+            "retention": 30,
+            "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        }
+    }
+}
